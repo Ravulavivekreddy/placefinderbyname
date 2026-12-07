@@ -1,103 +1,35 @@
-🌍 Identification of Place Names from a Natural Language Sentence
+# Place Name Identification from Natural-Language Sentences
 
+Finds the place names (cities, states, countries) mentioned in a sentence, including **Hindi–English code-mixed** text and **misspelled** names, and shows the result in a Streamlit app.
 
+Example: *"Which has higher average temperature in June, AHmedabad or Gandhinagar"* → `Ahmedabad`, `Gandhinagar`
 
-This project extracts geographical place names (cities, countries, landmarks, etc.) from natural language sentences using NLP techniques. It's useful for applications in geographic information systems (GIS), data mining, chatbots, and more.
+## How it works
+1. **Named Entity Recognition**
+   - Spark NLP pipeline with a pretrained BERT token classifier for Hindi/English NER (`bert_token_classifier_hi_en_ner`)
+   - A fine-tuned Hugging Face token-classification model
+2. **Fuzzy matching:** detected names are matched against a list of Indian cities, states and countries (`Data/*.csv`) with Levenshtein distance, so spelling mistakes like "amdavad" still resolve.
+3. **Streamlit UI:** type a sentence, see the places found.
 
-🧠 What It Does
-Given a sentence like:
+## Repository
+| File | Purpose |
+|---|---|
+| `app.py` | Streamlit app (NER + fuzzy matching) |
+| `main.ipynb` | End-to-end pipeline experiments |
+| `dataGeneration.ipynb` | Builds training/eval data |
+| `fuzziness.ipynb` | Fuzzy-matching experiments |
+| `streamlit.ipynb` | Running the app from Colab |
+| `Data/` | cities, states, countries lists |
 
-"I traveled from Paris to Berlin and then visited the Eiffel Tower."
+## Tech
+Python · Spark NLP / PySpark · Hugging Face Transformers · python-Levenshtein · Pandas · Streamlit
 
-The model extracts:
+## Run it
+The project was built in Google Colab. `app.py` loads a fine-tuned model checkpoint from Google Drive (`checkpoint` path in `load_spark_nlp_model`), so point that path to your own trained checkpoint first.
+```bash
+pip install streamlit spark-nlp pyspark transformers python-Levenshtein pandas
+streamlit run app.py
+```
 
-css
-Copy
-Edit
-["Paris", "Berlin", "Eiffel Tower"]
-🔧 Features
-Named Entity Recognition (NER) to extract location entities
-
-Supports input as plain text or batch files
-
-Uses spaCy, NLTK, or custom models
-
-(Optional) Can integrate with geocoding APIs to fetch coordinates
-
-🛠️ Technologies Used
-Python 3.10+
-
-NLP Libraries:
-
-spaCy
-
-NLTK
-
-Optional:
-
-GeoPy or Google Maps API
-
-📁 Project Structure
-bash
-Copy
-Edit
-place-name-extractor/
-├── main.py                # Main script to process text
-├── utils.py               # Helper functions
-├── requirements.txt       # Python dependencies
-├── README.md              # Project documentation
-└── sample_inputs.txt      # Example sentences
-🚀 Getting Started
-Clone the repository:
-
-bash
-Copy
-Edit
-git clone https://github.com/yourusername/place-name-extractor.git
-cd place-name-extractor
-Install dependencies:
-
-bash
-Copy
-Edit
-pip install -r requirements.txt
-Run the extractor:
-
-bash
-Copy
-Edit
-python main.py
-💬 Example Usage
-python
-Copy
-Edit
-from extractor import extract_places
-
-text = "I was in Tokyo last week and will visit New York next month."
-print(extract_places(text))
-Output:
-
-css
-Copy
-Edit
-['Tokyo', 'New York']
-📦 API Integration (Optional)
-You can link with services like Google Maps API to fetch details:
-
-python
-Copy
-Edit
-from geopy.geocoders import Nominatim
-
-geolocator = Nominatim(user_agent="geoapi")
-location = geolocator.geocode("Paris")
-print(location.latitude, location.longitude)
-📌 Future Enhancements
-Use transformer-based models (BERT, RoBERTa) for improved accuracy
-
-Multilingual support
-
-Web interface for demo
-
-📜 License
-This project is licensed under the MIT License.
+## License
+MIT (see [LICENSE](LICENSE)).
